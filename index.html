@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>solus.duplicate</title>
+
+    <!-- Professional font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* Base */
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            color: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Container */
+        .extension-container {
+            background: #fff;
+            border: 1px solid #dcdcdc;
+            border-radius: 16px;
+            padding: 32px;
+            width: 420px;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .extension-container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px rgba(0,0,0,0.08);
+        }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 24px; }
+        .logo {
+            width: 56px; height: 56px;
+            border: 2px solid #000;
+            border-radius: 12px;
+            margin: 0 auto 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 600; color: #000;
+            user-select: none;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #000;
+            letter-spacing: 0.2px;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: #555;
+            font-size: 13px;
+        }
+
+        /* URL input */
+        .url-input {
+            width: 100%;
+            height: 46px;
+            border: 1.5px solid #dcdcdc;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14px;
+            margin: 18px 0 18px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #fff;
+            color: #000;
+        }
+        .url-input:focus {
+            outline: none;
+            border-color: #000;
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
+        }
+        .url-input::placeholder { color: #999; }
+
+        /* Main action */
+        .main-button {
+            width: 100%;
+            height: 56px;
+            background: #000;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .main-button:hover { background: #222; box-shadow: 0 8px 18px rgba(0,0,0,0.18); transform: translateY(-1px); }
+        .main-button:active { transform: translateY(0); box-shadow: none; }
+
+        /* Download options */
+        .download-options {
+            display: flex; gap: 10px; margin-bottom: 18px;
+        }
+        .download-btn {
+            flex: 1;
+            height: 44px;
+            border: 1.5px solid #dcdcdc;
+            background: #f7f7f7;
+            border-radius: 10px;
+            color: #000;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+        .download-btn:hover { background: #ededed; border-color: #000; transform: translateY(-1px); }
+        .download-btn:active { transform: translateY(0); }
+        /* Initially disabled feel */
+        .download-btn.disabled {
+            opacity: 0.5; pointer-events: none;
+        }
+
+        /* Settings section */
+        .settings-toggle { text-align: center; margin-bottom: 12px; }
+        .settings-btn {
+            background: transparent; border: 1px solid #dcdcdc; color: #000;
+            font-size: 13px; cursor: pointer; padding: 9px 16px;
+            border-radius: 8px; transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+        .settings-btn:hover { background: #f3f3f3; border-color: #000; transform: translateY(-1px); }
+        .settings-btn:active { transform: translateY(0); }
+
+        .advanced-settings {
+            background: #fafafa;
+            border: 1px dashed #dcdcdc;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 10px;
+            display: none;
+            animation: slideDown 0.25s ease;
+        }
+        .advanced-settings.show { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setting-item {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px; padding: 8px 0;
+        }
+        .setting-item:last-child { margin-bottom: 0; }
+        .setting-label { font-size: 14px; color: #000; font-weight: 600; }
+        .setting-description { font-size: 12px; color: #555; margin-top: 2px; }
+
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            width: 50px; height: 24px;
+            background: #cfcfcf;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+        }
+        .toggle-slider {
+            position: absolute; top: 2px; left: 2px;
+            width: 20px; height: 20px;
+            background: #fff; border-radius: 50%;
+            transition: transform 0.22s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+        .toggle-switch.active { background: #000; }
+        .toggle-switch.active .toggle-slider { transform: translateX(26px); }
+
+        /* Status */
+        .status {
+            text-align: center;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 14px; font-weight: 500;
+            display: none;
+            border: 1px solid transparent;
+        }
+        .status.success { background: #f4f4f4; color: #000; border-color: #000; }
+        .status.error { background: #fbfbfb; color: #000; border-color: #000; }
+        .status.loading { background: #f0f0f0; color: #000; border-color: #000; }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px; height: 16px;
+            border: 2px solid rgba(0,0,0,0.25);
+            border-radius: 50%;
+            border-top-color: #000;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: -3px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Focus styles */
+        :where(button, .download-btn, .settings-btn, .toggle-switch, .url-input, .main-button):focus-visible {
+            outline: 3px solid #000;
+            outline-offset: 2px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="extension-container">
+        <div class="header">
+            <div class="logo">SD</div>
+            <h1>solus.duplicate</h1>
+            <p class="subtitle">Duplicate Google Slides presentations</p>
+        </div>
+
+        <input type="text" class="url-input" placeholder="Paste Google Slides URL here..." id="slideUrl" />
+
+        <button class="main-button" id="duplicateBtn">
+            <span>Duplicate presentation</span>
+        </button>
+
+        <div class="download-options">
+            <button class="download-btn disabled" id="saveToGoogleBtn">Save to Google</button>
+            <button class="download-btn disabled" id="downloadPptxBtn">Download PPTX</button>
+        </div>
+
+        <div class="settings-toggle">
+            <button class="settings-btn" id="settingsToggle">Advanced settings</button>
+        </div>
+
+        <div class="advanced-settings" id="advancedSettings">
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">Preserve animations</div>
+                    <div class="setting-description">Keep slide transitions and animations</div>
+                </div>
+                <div class="toggle-switch active" data-setting="animations">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">Include speaker notes</div>
+                    <div class="setting-description">Copy presenter notes and comments</div>
+                </div>
+                <div class="toggle-switch active" data-setting="notes">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">Maintain link integrity</div>
+                    <div class="setting-description">Preserve all hyperlinks and interactions</div>
+                </div>
+                <div class="toggle-switch active" data-setting="links">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">High quality media</div>
+                    <div class="setting-description">Download images and videos at max resolution</div>
+                </div>
+                <div class="toggle-switch active" data-setting="quality">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">Preserve fonts</div>
+                    <div class="setting-description">Maintain original typography and styling</div>
+                </div>
+                <div class="toggle-switch active" data-setting="fonts">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-label">Auto-organize</div>
+                    <div class="setting-description">Create folder structure for assets</div>
+                </div>
+                <div class="toggle-switch" data-setting="organize">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+        class SlidesExtension {
+            constructor() {
+                this.settings = {
+                    animations: true,
+                    notes: true,
+                    links: true,
+                    quality: true,
+                    fonts: true,
+                    organize: false
+                };
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadSettings();
+                this.autoDetectUrl();
+            }
+
+            bindEvents() {
+                // Main duplicate button
+                document.getElementById('duplicateBtn').addEventListener('click', () => {
+                    this.duplicatePresentation();
+                });
+
+                // Download options
+                document.getElementById('saveToGoogleBtn').addEventListener('click', () => {
+                    if (!document.getElementById('saveToGoogleBtn').classList.contains('disabled')) {
+                        this.saveToGoogle();
+                    }
+                });
+
+                document.getElementById('downloadPptxBtn').addEventListener('click', () => {
+                    if (!document.getElementById('downloadPptxBtn').classList.contains('disabled')) {
+                        this.downloadPptx();
+                    }
+                });
+
+                // Settings toggle
+                document.getElementById('settingsToggle').addEventListener('click', () => {
+                    this.toggleSettings();
+                });
+
+                // Setting toggles
+                document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                    toggle.addEventListener('click', () => {
+                        this.toggleSetting(toggle);
+                    });
+                });
+            }
+
+            autoDetectUrl() {
+                // Auto-detect if we're on a Google Slides page
+                if (window.location.hostname.includes('docs.google.com') &&
+                    window.location.pathname.includes('/presentation/')) {
+                    const urlInput = document.getElementById('slideUrl');
+                    urlInput.value = window.location.href;
+                    urlInput.style.borderColor = '#000';
+                    urlInput.style.boxShadow = '0 0 0 3px rgba(0,0,0,0.08)';
+                }
+            }
+
+            async duplicatePresentation() {
+                const url = document.getElementById('slideUrl').value.trim();
+                const mainBtn = document.getElementById('duplicateBtn');
+                const saveBtn = document.getElementById('saveToGoogleBtn');
+                const dlBtn = document.getElementById('downloadPptxBtn');
+
+                if (!url) {
+                    this.showStatus('Please enter a Google Slides URL.', 'error');
+                    return;
+                }
+
+                if (!this.isValidSlidesUrl(url)) {
+                    this.showStatus('Please enter a valid Google Slides URL.', 'error');
+                    return;
+                }
+
+                // Disable actions during processing
+                mainBtn.disabled = true;
+                mainBtn.style.opacity = '0.7';
+                saveBtn.classList.add('disabled');
+                dlBtn.classList.add('disabled');
+
+                this.showStatus('Analyzing presentation...', 'loading');
+
+                try {
+                    await this.sleep(1200);
+
+                    const presentationData = await this.extractPresentationData(url);
+
+                    this.showStatus('Duplicating slides and media...', 'loading');
+                    await this.sleep(1600);
+
+                    const duplicatedPresentation = await this.createDuplicate(presentationData);
+
+                    this.showStatus('Presentation duplicated successfully.', 'success');
+
+                    // Enable download buttons
+                    saveBtn.classList.remove('disabled');
+                    dlBtn.classList.remove('disabled');
+
+                } catch (error) {
+                    console.error('Duplication error:', error);
+                    this.showStatus('Failed to duplicate presentation. Please try again.', 'error');
+                } finally {
+                    mainBtn.disabled = false;
+                    mainBtn.style.opacity = '1';
+                }
+            }
+
+            async extractPresentationData(url) {
+                // Placeholder for future API-backed extraction
+                return {
+                    id: this.extractPresentationId(url),
+                    title: 'Extracted Presentation',
+                    slides: [],
+                    settings: this.settings
+                };
+            }
+
+            async createDuplicate(data) {
+                // Simulated pipeline
+                const operations = [
+                    'Extracting slide structure...',
+                    'Copying interactive elements...',
+                    'Preserving embedded media...',
+                    'Maintaining hyperlinks...',
+                    'Finalizing presentation...'
+                ];
+
+                for (let op of operations) {
+                    this.showStatus(op, 'loading');
+                    await this.sleep(700);
+                }
+
+                return {
+                    id: 'new_presentation_id',
+                    url: 'https://docs.google.com/presentation/d/new_presentation_id/edit',
+                    downloadUrl: 'blob:generated_pptx_data'
+                };
+            }
+
+            async saveToGoogle() {
+                this.showStatus('Saving to your Google Drive...', 'loading');
+                await this.sleep(1400);
+
+                // Simulated Drive save
+                const newUrl = 'https://docs.google.com/presentation/d/duplicate_id/edit';
+
+                this.showStatus('Saved to Google Drive.', 'success');
+
+                setTimeout(() => {
+                    window.open(newUrl, '_blank');
+                }, 800);
+            }
+
+            async downloadPptx() {
+                this.showStatus('Generating PPTX file...', 'loading');
+                await this.sleep(1600);
+
+                // Mock download
+                const link = document.createElement('a');
+                link.href = 'data:application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAL...';
+                link.download = 'Duplicated_Presentation.pptx';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                this.showStatus('PPTX downloaded successfully.', 'success');
+            }
+
+            toggleSettings() {
+                const settings = document.getElementById('advancedSettings');
+                const button = document.getElementById('settingsToggle');
+
+                if (settings.classList.contains('show')) {
+                    settings.classList.remove('show');
+                    button.textContent = 'Advanced settings';
+                } else {
+                    settings.classList.add('show');
+                    button.textContent = 'Hide settings';
+                }
+            }
+
+            toggleSetting(toggle) {
+                const setting = toggle.dataset.setting;
+                const isActive = toggle.classList.contains('active');
+
+                if (isActive) {
+                    toggle.classList.remove('active');
+                    this.settings[setting] = false;
+                } else {
+                    toggle.classList.add('active');
+                    this.settings[setting] = true;
+                }
+
+                this.saveSettings();
+            }
+
+            isValidSlidesUrl(url) {
+                return /^https:\/\/(docs|slides)\.google\.com\/presentation\/d\/[a-zA-Z0-9_-]+/.test(url);
+            }
+
+            extractPresentationId(url) {
+                const match = url.match(/\/presentation\/d\/([a-zA-Z0-9-_]+)/);
+                return match ? match[1] : null;
+            }
+
+            showStatus(message, type) {
+                const status = document.getElementById('status');
+                status.className = `status ${type}`;
+                status.style.display = 'block';
+
+                if (type === 'loading') {
+                    status.innerHTML = `<span class="loading-spinner"></span>${message}`;
+                } else {
+                    status.textContent = message;
+                }
+
+                if (type !== 'loading') {
+                    setTimeout(() => { status.style.display = 'none'; }, 4000);
+                }
+            }
+
+            saveSettings() {
+                localStorage.setItem('slidesExtensionSettings', JSON.stringify(this.settings));
+            }
+
+            loadSettings() {
+                try {
+                    const saved = localStorage.getItem('slidesExtensionSettings');
+                    if (saved) {
+                        this.settings = { ...this.settings, ...JSON.parse(saved) };
+                        this.updateUI();
+                    }
+                } catch (e) {
+                    console.warn('Could not load settings');
+                }
+            }
+
+            updateUI() {
+                document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                    const setting = toggle.dataset.setting;
+                    toggle.classList.toggle('active', !!this.settings[setting]);
+                });
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize the extension when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidesExtension();
+        });
+
+        // Subtle interaction effect
+        document.addEventListener('mousemove', (e) => {
+            const container = document.querySelector('.extension-container');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const xPercent = (x / rect.width - 0.5) * 8;
+            const yPercent = (y / rect.height - 0.5) * 8;
+            container.style.transform = `perspective(1000px) rotateX(${-yPercent}deg) rotateY(${xPercent}deg) translateY(-3px)`;
+        });
+        document.addEventListener('mouseleave', () => {
+            const container = document.querySelector('.extension-container');
+            if (!container) return;
+            container.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+    </script>
+
+    <!-- Manifest.json for Chrome Extension -->
+    <script type="application/json" id="manifest">
+    {
+        "manifest_version": 3,
+        "name": "solus.duplicate",
+        "version": "1.0",
+        "description": "Duplicate Google Slides presentations via a clean, monochrome UI.",
+        "permissions": [
+            "activeTab",
+            "storage",
+            "identity",
+            "https://docs.google.com/*",
+            "https://slides.google.com/*"
+        ],
+        "action": {
+            "default_popup": "popup.html",
+            "default_title": "solus.duplicate"
+        },
+        "content_scripts": [
+            {
+                "matches": ["https://docs.google.com/presentation/*"],
+                "js": ["content.js"]
+            }
+        ],
+        "oauth2": {
+            "client_id": "your-client-id.apps.googleusercontent.com",
+            "scopes": [
+                "https://www.googleapis.com/auth/drive",
+                "https://www.googleapis.com/auth/presentations"
+            ]
+        },
+        "icons": {
+            "16": "icon16.png",
+            "48": "icon48.png",
+            "128": "icon128.png"
+        }
+    }
+    </script>
+</body>
+</html>
